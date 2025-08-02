@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Émetteur PeerJS</title>
+  <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+</head>
+<body>
+  <h2>Imm.Anon</h2>
+
+  <p>Camera Rapar : <span id="my-id">En attente...</span></p>
+
+  <!-- Lien vers le récepteur -->
+  <p>
+    Voye lyen sa bay fabrik la dirèk : <br>
+    <a id="receiver-link" href="#" target="_blank">Kamera an reparasyon...</a>
+  </p>
+
+  <input type="text" id="message" placeholder="Kopye lyen an epi mete l la...">
+  <button onclick="sendMessage()">Voye l </button>
+
+  <div id="messages"></div>
+
+  <script>
+    // 1. Créer le peer
+    const peer = new Peer();
+
+    let conn;
+
+    // 2. Quand le peer est prêt
+    peer.on('open', function(id) {
+      document.getElementById('my-id').innerText = id;
+
+      // 3. Générer le lien automatique vers le receiver
+      const link = receiver.html?id=${id};
+      const a = document.getElementById('receiver-link');
+      a.href = link;
+      a.textContent = link;
+
+      console.log("Mon lien receiver :", link);
+    });
+
+    // 4. Accepter les connexions entrantes
+    peer.on('connection', function(connection) {
+      conn = connection;
+      console.log("Récepteur connecté :", conn.peer);
+
+      conn.on('data', function(data) {
+        console.log("Message reçu :", data);
+        document.getElementById('messages').innerHTML += <p><b>Lui :</b> ${data}</p>;
+      });
+    });
+
+    // 5. Envoyer un message
+    function sendMessage() {
+      const msg = document.getElementById('message').value;
+      if (conn && conn.open) {
+        conn.send(msg);
+        document.getElementById('messages').innerHTML += <p><b>Moi :</b> ${msg}</p>;
+        document.getElementById('message').value = "";
+      } else {
+        alert("Aucun récepteur connecté !");
+      }
+    }
+  </script>
+</body>
+</html>
